@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>桌面宠物</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="pet-container">
+    <!-- 悬浮工具栏（鼠标移入小狗时显示） -->
+    <div id="hover-toolbar" class="hover-toolbar">
+      <!-- 番茄钟面板 -->
+      <div class="toolbar-panel" id="pomodoro-panel">
+        <div class="panel-header">
+          <span id="pomo-phase-emoji">🍅</span>
+          <span id="pomo-phase-label">番茄钟</span>
+        </div>
+        <div class="pomo-timer" id="pomo-timer">25:00</div>
+        <div class="pomo-controls">
+          <button class="pomo-btn pomo-start" id="pomo-start-btn" title="开始">▶</button>
+          <button class="pomo-btn pomo-pause hidden" id="pomo-pause-btn" title="暂停">⏸</button>
+          <button class="pomo-btn pomo-stop" id="pomo-stop-btn" title="停止">⏹</button>
+        </div>
+        <div class="pomo-count">
+          <span id="pomo-count">🍅 × 0</span>
+        </div>
+      </div>
+
+      <!-- 提醒设置 -->
+      <div class="toolbar-panel" id="reminder-panel">
+        <div class="panel-header">
+          <span>⏰</span>
+          <span>定时提醒</span>
+        </div>
+        <div class="reminder-list">
+          <label class="reminder-item">
+            <input type="checkbox" id="reminder-water" checked /> 💧 喝水 (30min)
+          </label>
+          <label class="reminder-item">
+            <input type="checkbox" id="reminder-rest" checked /> 🧘 休息 (45min)
+          </label>
+          <label class="reminder-item">
+            <input type="checkbox" id="reminder-eyes" checked /> 👀 护眼 (20min)
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 提醒通知弹窗 -->
+    <div id="reminder-toast" class="reminder-toast hidden">
+      <span id="reminder-toast-text"></span>
+    </div>
+
+    <!-- 状态属性条（显示在小狗上方） -->
+    <div id="status-bars" class="status-bars hidden">
+      <div class="status-bar">
+        <span class="status-icon">🍖</span>
+        <div class="bar-track"><div class="bar-fill hunger-fill" id="hunger-bar"></div></div>
+      </div>
+      <div class="status-bar">
+        <span class="status-icon">⚡</span>
+        <div class="bar-track"><div class="bar-fill energy-fill" id="energy-bar"></div></div>
+      </div>
+      <div class="status-bar">
+        <span class="status-icon">📚</span>
+        <div class="bar-track"><div class="bar-fill knowledge-fill" id="knowledge-bar"></div></div>
+      </div>
+      <div class="status-bar">
+        <span class="status-icon">😊</span>
+        <div class="bar-track"><div class="bar-fill happiness-fill" id="happiness-bar"></div></div>
+      </div>
+    </div>
+
+    <!-- 宠物 SVG 区域 -->
+    <div id="pet-sprite">
+      <svg id="pet-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"></svg>
+      <!-- 状态气泡（在小狗侧面） -->
+      <div id="speech-bubble" class="speech-bubble hidden">
+        <span id="bubble-text"></span>
+      </div>
+    </div>
+
+    <!-- 状态特效层 -->
+    <div id="effects-layer"></div>
+
+    <!-- 当前状态标签 -->
+    <div id="state-label" class="state-label"></div>
+  </div>
+
+  <!-- 右键菜单 -->
+  <div id="context-menu" class="context-menu hidden">
+    <div class="menu-item" data-action="chat">💬 聊天</div>
+    <div class="menu-separator"></div>
+    <div class="menu-item" data-state="eating">🍖 喂食</div>
+    <div class="menu-item" data-state="sleeping">😴 睡觉</div>
+    <div class="menu-item" data-state="studying">📚 学习</div>
+    <div class="menu-item" data-state="playing">🎮 娱乐</div>
+    <div class="menu-separator"></div>
+    <div class="menu-item" data-action="pet">🤚 摸摸</div>
+    <div class="menu-item" data-action="status">📊 状态</div>
+    <div class="menu-item" data-action="settings">⚙️ 设置</div>
+  </div>
+
+  <!-- 聊天面板 -->
+  <div id="chat-panel" class="chat-panel hidden">
+    <div class="chat-header">
+      <span>🐶 旺旺助手</span>
+      <div class="chat-header-btns">
+        <button class="chat-header-btn" id="chat-clear-btn" title="清空对话">🗑</button>
+        <button class="chat-header-btn" id="chat-close-btn" title="关闭">✕</button>
+      </div>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-msg bot-msg">
+        <span class="msg-avatar">🐶</span>
+        <div class="msg-content">汪！我是旺旺，你的智能助手～可以让我帮你打开应用、搜文件、记东西、查系统信息哦！</div>
+      </div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" id="chat-input" class="chat-input" placeholder="说点什么吧..." autocomplete="off" />
+      <button class="chat-send-btn" id="chat-send-btn">➜</button>
+    </div>
+  </div>
+
+  <!-- 设置面板 -->
+  <div id="settings-panel" class="settings-panel hidden">
+    <div class="chat-header">
+      <span>⚙️ 设置</span>
+      <button class="chat-header-btn" id="settings-close-btn">✕</button>
+    </div>
+    <div class="settings-body">
+      <label class="settings-label">LLM 提供商</label>
+      <select id="settings-provider" class="settings-select">
+        <option value="openai">OpenAI</option>
+        <option value="ollama">Ollama (本地)</option>
+      </select>
+
+      <div id="openai-settings">
+        <label class="settings-label">API Key</label>
+        <input type="password" id="settings-apikey" class="settings-input" placeholder="sk-..." />
+        <label class="settings-label">Base URL</label>
+        <input type="text" id="settings-baseurl" class="settings-input" placeholder="https://api.openai.com/v1" />
+        <label class="settings-label">模型</label>
+        <input type="text" id="settings-model" class="settings-input" placeholder="gpt-4o-mini" />
+      </div>
+
+      <div id="ollama-settings" class="hidden">
+        <label class="settings-label">Ollama URL</label>
+        <input type="text" id="settings-ollama-url" class="settings-input" placeholder="http://localhost:11434" />
+        <label class="settings-label">模型</label>
+        <input type="text" id="settings-ollama-model" class="settings-input" placeholder="llama3" />
+      </div>
+
+      <button class="settings-save-btn" id="settings-save-btn">保存设置</button>
+    </div>
+  </div>
+
+  <script src="pet.js"></script>
+  <script src="animations.js"></script>
+  <script src="pomodoro.js"></script>
+  <script src="agent.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
